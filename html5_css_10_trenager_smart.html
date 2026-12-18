@@ -936,7 +936,57 @@ h3 {
             fb.classList.add('hidden');
         }
 
+        function checkLevel1() {
+            const slots = document.querySelectorAll('#level-1 .slot-target');
+            let correctCount = 0;
+
+            slots.forEach(slot => {
+                const expected = slot.getAttribute('data-expected');
+                const placed = slot.getAttribute('data-placed');
+
+                slot.classList.remove('border-emerald-500', 'border-rose-500', 'text-emerald-400', 'text-rose-400', 'bg-emerald-950/30', 'bg-rose-950/30', 'border-sky-500', 'text-sky-300', 'bg-sky-950/40');
+
+                if (placed === expected) {
+                    correctCount++;
+                    slot.classList.add('border-emerald-500', 'text-emerald-400', 'bg-emerald-950/30');
+                } else {
+                    slot.classList.add('border-rose-500', 'text-rose-400', 'bg-rose-950/30');
+                }
+            });
+
+            // Пропорційне нарахування балів за кожен правильний слот (максимум 25 балів)
+            scores[1] = Math.round((correctCount / 12) * 25);
+
+            const fb = document.getElementById('feedback-1');
+            fb.classList.remove('hidden', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300', 'bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
+
+            if (correctCount === 12) {
+                completed[1] = true;
+                fb.classList.add('bg-emerald-500/10', 'border', 'border-emerald-500/30', 'text-emerald-300');
+                fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> <strong>Бездоганно!</strong> Усі 12 слотів заповнено правильно (+25 балів).`;
+            } else {
+                fb.classList.add('bg-amber-500/10', 'border', 'border-amber-500/30', 'text-amber-300');
+                fb.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Правильно заповнено <strong>${correctCount} із 12</strong> слотів (нараховано ${scores[1]}/25 балів). Виправ підсвічені червоним слоти!`;
+            }
+            updateScoreDisplay();
+        }
+
         initLevel1TouchAndClick();
+
+        // ================= LEVEL 2 LOGIC (10 BUGS) =================
+        const codeLines = [
+            { num: 1, code: '<!DOCTYPE html>', hasBug: false },
+            { num: 2, code: '<html lang="uk">', hasBug: false },
+            { num: 3, code: '<head>', hasBug: false },
+            {
+                num: 4,
+                code: '  <meta code="UTF-8">',
+                hasBug: true,
+                fixed: false,
+                fixedCode: '  <meta charset="UTF-8">',
+                title: 'Баг #1 (рядок 4): Неправильний атрибут кодування символів',
+                desc: 'Для вказівки кодування UTF-8 у тегу <meta> використовується атрибут charset, а не code.',
+                options: [
                     { text: '<meta charset="UTF-8">', correct: true },
                     { text: '<meta code="UTF-8">', correct: false },
                     { text: '<charset="UTF-8">', correct: false }
